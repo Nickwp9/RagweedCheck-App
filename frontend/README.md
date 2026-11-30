@@ -54,3 +54,16 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+# API server (the phone needs --host 0.0.0.0)
+..\.venv\Scripts\python.exe -m uvicorn ragweed.api:app --reload --host 0.0.0.0
+
+API pages: `http://127.0.0.1:8000/forecast` and `http://127.0.0.1:8000/docs`
+
+
+### Frontend (run from `frontend/`)
+
+```
+npx.cmd expo start        # start, then scan the QR code in the Expo Go app
+npx.cmd expo start -c     # start with a clean cache

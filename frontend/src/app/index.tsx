@@ -4,9 +4,17 @@ import { Ring } from "../../components/Ring";
 import { useEffect, useState } from "react";
 import { ForecastChart } from "../../components/ForecastChart";
 import { StatCard } from "../../components/StatCard";
+import Constants from "expo-constants";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API = "http://10.22.252.97:8000";
 const LIMIT = 50;
+const KEY = "forecast";
+
+const host = Constants.expoConfig?.hostUri?.split(":")[0];
+const dev = `http://${host ?? "localhost"}:8000`;
+const PROD = "https://CHANGE-ME.example.com";
+export const API = process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? dev : PROD);
+
 
 type Day = { day: string; mean: number; level: string };
 type Point = { time: string; value: number | null };
@@ -23,12 +31,17 @@ export default function Index() {
   const [spans, setSpans] = useState<Span[]>([]);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetch(`${API}/forecast`)
-      .then((r) => r.json())
-      .then((data) => { setDays(data.days); setPoints(data.points); setSpans(data.windows); })
-      .catch((e) => setError(String(e)));
-  }, []);
+const [fetchedAt, setFetchedAt] = useState("");
+useEffect(() => {
+  <Text style={{ color: "white" }}>DEBUG [{fetchedAt}]</Text>
+  let fresh = false;
+  const show = (data: any) => { setDays(data.days); setPoints(data.points); setSpans(data.windows); setFetchedAt(data.fetched_at); };
+  AsyncStorage.getItem(KEY).then((s) => { if (s && !fresh) show(JSON.parse(s)); });
+  fetch(`${API}/forecast`)
+    .then((r) => r.json())
+    .then((data) => { fresh = true; show(data); setError(""); AsyncStorage.setItem(KEY, JSON.stringify(data)); })
+    .catch(() => setError("Can't reach the server"));
+}, []);
 
   const todayKey = points[0] ? new Date(points[0].time).toDateString() : "";
   const today = points.filter((p) => new Date(p.time).toDateString() === todayKey);
@@ -40,6 +53,8 @@ export default function Index() {
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>Ragweed Alert</Text>
+      
+      {fetchedAt ? <Text style={styles.updated}>Updated {ago(fetchedAt, now)}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {days[0] && <Ring value={days[0].mean} limit={LIMIT} />}
       {days[0] && <Text style={[styles.status, { color }]}>{cap(days[0].level)} day</Text>}
@@ -68,4 +83,5 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 12, marginBottom: 4 },
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 16 },
   cards: { flexDirection: "row", gap: 12, width: "100%", paddingHorizontal: 16, marginTop: 12 },
+  updated: { color: colors.muted, fontSize: 12, marginBottom: 16 },
 });

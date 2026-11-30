@@ -1,6 +1,6 @@
 from datetime import datetime, timezone, date
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from pydantic import BaseModel
 from ragweed.alerts import find_high_windows, daily_means, level_for
 from ragweed.providers.replay import ReplayProvider
@@ -42,11 +42,16 @@ def root():
 
 
 @app.get("/forecast", response_model=ForecastOut)
-def forecast(lat: float = 47.0, lon: float = 28.9, threshold: float = 100, min_hours: int = DEFAULT_MIN_HOURS):
+def forecast(
+    lat: float = Query(47.0, ge=-90, le=90),
+    lon: float = Query(28.9, ge=-180, le=180),
+    threshold: float = Query(100, gt=0),
+    min_hours: int = Query(DEFAULT_MIN_HOURS, ge=1, le=24),
+):
     points = ReplayProvider(DATA, REPLAY_NOW).fetch(lat, lon, FORECAST_DAYS)
     windows = find_high_windows(points, threshold, min_hours)
     return ForecastOut(
-        fetched_at=REPLAY_NOW,
+        fetched_at=datetime.now(timezone.utc),
         points=[PointOut(time=p.time, value=p.value) for p in points],
         windows=[WindowOut(start=w.start, end=w.end, hours=w.hours, peak=w.peak) for w in windows],
         days=[DayOut(day=d, mean=round(m, 1), level=level_for(m)) for d, m in daily_means(points).items()],
