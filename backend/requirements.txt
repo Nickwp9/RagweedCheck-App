@@ -4,3 +4,4 @@ matplotlib
 fastapi
 uvicorn
 tzdata
+..\.venv\Scripts\python.exe -m pip install openmeteo-requests requests-cache retry-requests

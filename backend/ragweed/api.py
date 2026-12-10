@@ -3,12 +3,14 @@ from pathlib import Path
 from fastapi import FastAPI, Query
 from pydantic import BaseModel
 from ragweed.alerts import find_high_windows, daily_means, level_for
+from ragweed.providers.open_meteo import OpenMeteoProvider
 from ragweed.providers.replay import ReplayProvider
-from ragweed.settings import REPLAY_NOW, FORECAST_DAYS, DEFAULT_MIN_HOURS
+from ragweed.settings import DATA_SOURCE, REPLAY_NOW, FORECAST_DAYS, DEFAULT_MIN_HOURS
 
 DATA = Path(__file__).parent.parent / "data" / "ragweed_2026_chisinau.csv"
 
 app = FastAPI(title="Ragweed Alert API")
+provider = ReplayProvider(DATA, REPLAY_NOW) if DATA_SOURCE == "replay" else OpenMeteoProvider()
 
 
 class PointOut(BaseModel):
@@ -38,7 +40,7 @@ class ForecastOut(BaseModel):
 
 @app.get("/")
 def root():
-    return {"status": "ok"}
+    return {"status": "ok", "source": DATA_SOURCE}
 
 
 @app.get("/forecast", response_model=ForecastOut)
@@ -48,7 +50,7 @@ def forecast(
     threshold: float = Query(100, gt=0),
     min_hours: int = Query(DEFAULT_MIN_HOURS, ge=1, le=24),
 ):
-    points = ReplayProvider(DATA, REPLAY_NOW).fetch(lat, lon, FORECAST_DAYS)
+    points = provider.fetch(lat, lon, FORECAST_DAYS)
     windows = find_high_windows(points, threshold, min_hours)
     return ForecastOut(
         fetched_at=datetime.now(timezone.utc),
