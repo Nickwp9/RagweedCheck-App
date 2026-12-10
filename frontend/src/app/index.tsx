@@ -60,6 +60,7 @@ export default function Index() {
     (best, p) => (p.value !== null && (best === null || p.value > (best.value ?? 0)) ? p : best), null);
   const span = spans.find((s) => new Date(s.start).toDateString() === todayKey);
   const color = days[0] ? levelColor(days[0].mean, LIMIT) : colors.text;
+  const quiet = points.length > 0 && points.every((p) => (p.value ?? 0) < 1);
 
   return (
     <View style={styles.screen}>
@@ -67,15 +68,17 @@ export default function Index() {
       {fetchedAt ? <Text style={styles.updated}>Updated {ago(fetchedAt, now)}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {days[0] && <Ring value={days[0].mean} limit={LIMIT} />}
-      {days[0] && <Text style={[styles.status, { color }]}>{cap(days[0].level)} day</Text>}
-      {peak && <Text style={styles.muted}>Peak around {hhmm(peak.time)}</Text>}
-      {points.length > 1 && days[0] && (
+      {days[0] && (
+        <Text style={[styles.status, { color }]}>{quiet ? "No ragweed in the air" : `${cap(days[0].level)} day`}</Text>
+      )}
+      {peak && !quiet && <Text style={styles.muted}>Peak around {hhmm(peak.time)}</Text>}
+      {points.length > 1 && days[0] && !quiet && (
         <View style={styles.card}>
           <Text style={styles.muted}>Next 72 hours</Text>
           <ForecastChart points={points} color={color} width={width - 58} />
         </View>
       )}
-      {peak && (
+      {peak && !quiet && (
         <View style={styles.cards}>
           <StatCard label="Today's peak" value={String(Math.round(peak.value ?? 0))} sub={`at ${hhmm(peak.time)}`} />
           <StatCard label="High hours" value={span ? `${hhmm(span.start)}–${hhmm(span.end)}` : "None"} sub="today" />
