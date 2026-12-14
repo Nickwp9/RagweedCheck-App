@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -6,6 +6,7 @@ import { colors, levelColor } from "../../theme";
 import { Ring } from "../../components/Ring";
 import { ForecastChart } from "../../components/ForecastChart";
 import { StatCard } from "../../components/StatCard";
+import { CheckIn } from "../../components/CheckIn";
 
 const LIMIT = 50;
 const KEY = "forecast";
@@ -63,7 +64,8 @@ export default function Index() {
   const quiet = points.length > 0 && points.every((p) => (p.value ?? 0) < 1);
 
   return (
-    <View style={styles.screen}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.screen}>
+    <Text style={styles.muted}>Chișinău</Text>
       <Text style={styles.title}>Ragweed Alert</Text>
       {fetchedAt ? <Text style={styles.updated}>Updated {ago(fetchedAt, now)}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -84,12 +86,13 @@ export default function Index() {
           <StatCard label="High hours" value={span ? `${hhmm(span.start)}–${hhmm(span.end)}` : "None"} sub="today" />
         </View>
       )}
-    </View>
+      <CheckIn />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" },
+  screen: { flexGrow: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", paddingVertical: 16 },
   title: { color: colors.text, fontSize: 28, fontWeight: "700", marginBottom: 4 },
   updated: { color: colors.muted, fontSize: 12, marginBottom: 16 },
   error: { color: colors.red, marginBottom: 12 },
