@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from ragweed.alerts import find_high_windows, daily_means, level_for
 from ragweed.providers.open_meteo import OpenMeteoProvider
 from ragweed.providers.replay import ReplayProvider
-from ragweed.settings import DATA_SOURCE, REPLAY_NOW, FORECAST_DAYS, DEFAULT_MIN_HOURS
+from ragweed.settings import DATA_SOURCE, REPLAY_NOW, FORECAST_DAYS, DEFAULT_MIN_HOURS, PLACE
 
 DATA = Path(__file__).parent.parent / "data" / "ragweed_2026_chisinau.csv"
 
@@ -40,13 +40,13 @@ class ForecastOut(BaseModel):
 
 @app.get("/")
 def root():
-    return {"status": "ok", "source": DATA_SOURCE}
+    return {"status": "ok", "source": DATA_SOURCE, "place": PLACE["name"]}
 
 
 @app.get("/forecast", response_model=ForecastOut)
 def forecast(
-    lat: float = Query(47.0, ge=-90, le=90),
-    lon: float = Query(28.9, ge=-180, le=180),
+    lat: float = Query(PLACE["lat"], ge=-90, le=90),
+    lon: float = Query(PLACE["lon"], ge=-180, le=180),
     threshold: float = Query(100, gt=0),
     min_hours: int = Query(DEFAULT_MIN_HOURS, ge=1, le=24),
 ):

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 # TODO: add the source of this scale for the thesis.
 LEVELS = [("low", 0), ("moderate", 10), ("high", 50), ("very high", 500)]
 DATA_SOURCE = "replay"
+PLACE = {"name": "Chișinău", "lat": 47.0, "lon": 28.9}
 # Alert threshold per allergy severity: the category from which the user is warned.
 SENSITIVITY_PRESETS = {"severe": 10, "moderate": 50, "mild": 500}
 
